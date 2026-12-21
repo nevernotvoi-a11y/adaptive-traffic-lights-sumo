@@ -1,0 +1,23 @@
+{
+  "files": {
+    "01_fixed.sumocfg": "69d3cdfeb4c9d45cf68b0f73a5e224621fc9b0875be2076a158c12a698aaaf89",
+    "traffic.rou.xml": "75c4b577e60308f2bbfc1693eb76542217442d74e16f36b120ea31ecb3c93f65",
+    "area.net.xml": "8da5d8add769aea4e1ffcb1cb7124c3a1920aa5b8acc8f44e09d3de18c9a82b6",
+    "policy.json": "7a0ed58a5389b5b732a3ec2d3b118852ffca2b84af2d1c5f4df4f40e7e1e36a3",
+    "agents.py": "0421ddc451b75a0ebc76a188e3cfbba7f0bedfc34e649e5b1ac4496db130782e",
+    "simulation.py": "6c8c8052c0569ea780bb26af3482dd175a91a1eed02500986e7ca17d7c542447"
+  },
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "runs": 90
+}

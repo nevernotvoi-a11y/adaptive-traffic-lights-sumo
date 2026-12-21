@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<viewsettings>
+    <scheme name="District">
+        <background backgroundColor="237,242,242" showGrid="0"/>
+        <edges laneEdgeMode="0" laneShowBorders="1" showLinkDecals="1" widthExaggeration="1.25"/>
+        <vehicles vehicleMode="0" vehicleQuality="2" vehicle_exaggeration="1.35"
+                  vehicle_minSize="1.0" vehicle_constantSize="0" showBlinker="1"/>
+        <junctions junctionMode="0" drawShape="1"/>
+    </scheme>
+</viewsettings>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <!-- Цвет обозначает направление движения, а не скорость. -->
+    <vType id="horizontal" vClass="passenger" color="255,184,47"/>
+    <vType id="vertical" vClass="passenger" color="52,204,255"/>
+
+    <!-- Каждая машина проезжает два регулируемых перекрёстка. -->
+    <route id="east0" edges="left0A0 A0B0 B0right0"/>
+    <route id="east1" edges="left1A1 A1B1 B1right1"/>
+    <route id="west0" edges="right0B0 B0A0 A0left0"/>
+    <route id="west1" edges="right1B1 B1A1 A1left1"/>
+    <route id="north0" edges="bottom0A0 A0A1 A1top0"/>
+    <route id="north1" edges="bottom1B0 B0B1 B1top1"/>
+    <route id="south0" edges="top0A1 A1A0 A0bottom0"/>
+    <route id="south1" edges="top1B1 B1B0 B0bottom1"/>
+
+    <!-- До 300-й секунды больше машин едет по горизонтали. -->
+    <flow id="e0a" type="horizontal" route="east0" begin="0" end="300" number="60" departSpeed="max"/>
+    <flow id="n1a" type="vertical" route="north1" begin="0" end="300" number="16" departSpeed="max"/>
+    <flow id="w1a" type="horizontal" route="west1" begin="1" end="300" number="56" departSpeed="max"/>
+    <flow id="s0a" type="vertical" route="south0" begin="1" end="300" number="20" departSpeed="max"/>
+    <flow id="e1a" type="horizontal" route="east1" begin="2" end="300" number="58" departSpeed="max"/>
+    <flow id="n0a" type="vertical" route="north0" begin="2" end="300" number="18" departSpeed="max"/>
+    <flow id="w0a" type="horizontal" route="west0" begin="3" end="300" number="54" departSpeed="max"/>
+    <flow id="s1a" type="vertical" route="south1" begin="3" end="300" number="18" departSpeed="max"/>
+
+    <!-- С 300-й секунды больше машин едет по вертикали. -->
+    <flow id="n0b" type="vertical" route="north0" begin="300" end="600" number="60" departSpeed="max"/>
+    <flow id="w1b" type="horizontal" route="west1" begin="300" end="600" number="16" departSpeed="max"/>
+    <flow id="s1b" type="vertical" route="south1" begin="301" end="600" number="56" departSpeed="max"/>
+    <flow id="e0b" type="horizontal" route="east0" begin="301" end="600" number="20" departSpeed="max"/>
+    <flow id="n1b" type="vertical" route="north1" begin="302" end="600" number="58" departSpeed="max"/>
+    <flow id="w0b" type="horizontal" route="west0" begin="302" end="600" number="18" departSpeed="max"/>
+    <flow id="s0b" type="vertical" route="south0" begin="303" end="600" number="54" departSpeed="max"/>
+    <flow id="e1b" type="horizontal" route="east1" begin="303" end="600" number="18" departSpeed="max"/>
+</routes>
