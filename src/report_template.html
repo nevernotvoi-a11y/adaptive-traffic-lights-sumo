@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Светофоры SUMO · Сравнение режимов</title><style>${styles}</style>
+<header><div class="wrap"><div class="tag">SUMO &nbsp; / &nbsp; Район ${width} × ${height} &nbsp; / &nbsp; ${run_count} прогонов</div>
+<h1>Как меняется ожидание на светофорах</h1>
+<p>Среднее время ожидания за поездку сократилось с <b>${fixed_wait} до ${wave_wait} с</b>
+при переходе от фиксированных циклов к координации с обученными агентами.</p>
+<div class="score"><strong>−${improvement}%</strong> <span>времени ожидания<br>в этой модели</span></div></div></header>
+<main class="wrap">
+<section><div class="figure">${comparison_chart}</div>
+<p>Локальные правила учитывают текущие очереди на каждом перекрёстке.
+Соседи согласуют начало зелёного с учётом времени в пути. Расстояние между узлами составляет 240 м, сдвиг фаз составляет 20 с.</p>
+${metrics_table}
+<small>Приведено среднее ± выборочное стандартное отклонение по прогонам.
+P95 — среднее по прогонам значение, в которое укладывается ожидание 95% машин. Все ${car_count} машин доехали в каждом прогоне.</small></section>
+<section><div class="heading"><h2>Очереди на ${agent_count} перекрёстках</h2>
+<select id="sample" aria-label="Выбрать прогон"><option value="all">Среднее по прогонам</option>${seed_options}</select></div>
+<p>До 300-й секунды основной поток идёт по горизонтали. На голубом участке преобладает вертикальное движение.</p>
+<div class="legend">${legend}</div><div class="axis">Стоящие машины, шт.</div>
+<div class="scroll" id="queue">${queue_chart}</div><div class="axis right">Время модели, с</div>
+<small>Раз в 5 секунд суммируем стоящие машины на ${lane_count} входящих полосах. Окно измерений одинаково для всех режимов.</small>
+</section>
+<section><div class="tag">Обучение с подкреплением</div><h2>Что даёт обучение при том же сдвиге фаз</h2>
+<p>До обучения оба направления получали по 17 с зелёного. При одинаковом обмене сообщениями
+ожидание изменилось с <b>${initial_wait} до ${wave_wait} с</b> на машину.
+Каждый агент обучался на очередях своего перекрёстка.</p>
+<div class="axis">Средняя очередь по сети, машин</div><div class="scroll">${learning_chart}</div>
+<div class="axis right">Эпизод обучения</div>
+<small>Кривая включает случайные пробные действия. В контрольных запусках агенты всегда выбирают действие с максимальной оценкой.</small>
+<h3>Выбранное время зелёного в секундах</h3>
+${policy_table}
+<small>В каждой паре первым указано горизонтальное направление, вторым — вертикальное. Два жёлтых сигнала занимают ещё 6 с за цикл.</small>
+</section>
+<section><div class="tag">Отдельный эксперимент · ${car_count} машин и 4 скорые</div>
+<h2>Сколько времени выигрывает скорая</h2>
+<p>Когда приоритет включён, скорая в режиме координации экономит в среднем <b>${ambulance_gain} с</b>.
+Изменение среднего ожидания для остальных водителей составляет <b>${extra_sign}${extra_wait} с</b> на поездку.</p>
+<div class="bars">${ambulance_bars}</div>
+<details><summary>Четыре маршрута и ожидание остальных водителей</summary>
+${emergency_table}
+<small>Все значения в секундах. Для скорой считаем время от вызова до финиша с учётом задержки выезда, для легковых — время ожидания.
+Последние два столбца показывают среднее ± стандартное отклонение. Отдельная скорая может не получить выигрыша.</small></details>
+</section>
+<section><h2>Как проверяли</h2><p>Сеть ${width} × ${height}, прямые маршруты, одинаковое расписание выездов.
+Доля поездок без остановки на внутренних участках вычислена по скорости между перекрёстками
+с шагом 0,5 с. Остановкой считается скорость ниже 0,1 м/с.</p>
+<p>Обучение заняло ${episodes} эпизодов с seed от ${first_seed} до ${last_seed}.
+Для каждого из девяти вариантов выполнено ${seed_count} тестов с seed от ${min_seed} до ${max_seed}.
+Суммарно зарегистрировано столкновений и принудительных переносов машин — ${safety}.</p>
+<p>Это учебная модель с двумя пиками спроса. На других маршрутах, при поворотах и пешеходных переходах результаты могут измениться.</p>
+<nav><a href="comparison.svg">График для презентации</a><a href="summary.csv">Итоги CSV</a>
+<a href="runs.csv">Все прогоны</a><a href="decisions.csv">Решения агентов</a></nav></section>
+</main><script>
+const samples=${samples_json};
+const lines=Array.from(document.querySelectorAll('#queue polyline'));
+const averages=lines.map(line=>line.getAttribute('points'));
+document.getElementById('sample').addEventListener('change',function(){
+  const sample=samples[this.value];
+  lines.forEach((line,i)=>{
+    const pts=sample ? sample[line.dataset.mode].map(([t,q])=>[40+878*t/600,201-183*q/${queue_ceiling}].join(',')).join(' ') : averages[i];
+    line.setAttribute('points',pts);
+  });
+});
+</script></html>

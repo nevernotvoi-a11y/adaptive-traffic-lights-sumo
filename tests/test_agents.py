@@ -1,4 +1,5 @@
 """Проверки правил и контроль реальных фаз SUMO без открытия окна."""
+
 import json
 import unittest
 from itertools import groupby
@@ -54,7 +55,9 @@ class Rules(unittest.TestCase):
         self.assertAlmostEqual(model.q["balanced"][1], 0.6 * (-2 - 0.55 * 3))
 
     def test_saved_policy_covers_all_actions(self):
-        model = json.loads((RESULTS / "policy.json").read_text(encoding="utf-8"))
+        model = json.loads(
+            (RESULTS / "policy.json").read_text(encoding="utf-8")
+        )
         for n in NODES:
             for counts in model["visits"][n].values():
                 self.assertGreater(min(counts), 0)
@@ -80,19 +83,34 @@ class Integration(unittest.TestCase):
                     original_step()
                     current += 0.5
                     for n in NODES:
-                        phases[n].append(traci.trafficlight.getSubscriptionResults(n)[tc.TL_CURRENT_PHASE])
+                        phases[n].append(
+                            traci.trafficlight.getSubscriptionResults(n)[
+                                tc.TL_CURRENT_PHASE
+                            ]
+                        )
 
             with patch.object(traci, "simulationStep", sample):
-                row, _, _ = evaluate(mode, tables, emergency=True, priority=True, measure_stops=False)
+                row, _, _ = evaluate(
+                    mode,
+                    tables,
+                    emergency=True,
+                    priority=True,
+                    measure_stops=False,
+                )
             self.assertEqual(row["collisions"] + row["teleports"], 0)
             self.assertEqual(row["arrived"], 600)
             self.assertGreater(row["priority_steps"], 0)
             self.assertEqual(row["messages"] > 0, mode == "wave")
             for node, history in phases.items():
-                spans = [(phase, len(list(ticks))*0.5) for phase, ticks in groupby(history)]
+                spans = [
+                    (phase, len(list(ticks)) * 0.5)
+                    for phase, ticks in groupby(history)
+                ]
                 self.assertGreater(len(spans), 4)
-                for (phase, duration), (next_phase, _) in zip(spans, spans[1:]):
-                    self.assertEqual(next_phase, (phase+1) % 4, node)
+                for (phase, duration), (next_phase, _) in zip(
+                    spans, spans[1:]
+                ):
+                    self.assertEqual(next_phase, (phase + 1) % 4, node)
                     if phase in (1, 3):
                         self.assertEqual(duration, YELLOW, node)
                     else:

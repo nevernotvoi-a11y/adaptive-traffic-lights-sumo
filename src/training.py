@@ -1,4 +1,5 @@
 """Независимый табличный Q-learning на реальных эпизодах SUMO."""
+
 import csv
 import json
 from statistics import mean
@@ -11,10 +12,14 @@ MODEL = RESULTS / "policy.json"
 
 def load_model(path=MODEL):
     if not path.exists():
-        raise FileNotFoundError("Нет policy.json. Сначала выполните run.cmd train.")
+        raise FileNotFoundError(
+            "Нет policy.json. Сначала выполните run.cmd train."
+        )
     data = json.loads(path.read_text(encoding="utf-8"))
     if data["splits"] != list(SPLITS) or set(data["agents"]) != set(NODES):
-        raise ValueError("Параметры модели не совпадают со схемой. Повторите обучение.")
+        raise ValueError(
+            "Параметры модели не совпадают со схемой. Повторите обучение."
+        )
     return {n: QTable(data["agents"][n]) for n in NODES}
 
 
@@ -33,20 +38,34 @@ def train(episodes=80, folder=RESULTS):
         else:
             traci.load(args)
         try:
-            series, _, _, _ = run_episode("wave", tables, training=True, epsilon=epsilon, seed=seed)
+            series, _, _, _ = run_episode(
+                "wave", tables, training=True, epsilon=epsilon, seed=seed
+            )
             q = mean(sum(row[1:]) for row in series if row[0] <= 600)
-            history.append((i+1, seed, round(epsilon, 5), round(q, 4)))
-            if (i+1) % 10 == 0 or i in (0, episodes-1):
-                print(f"Эпизод {i+1}/{episodes}   Средняя очередь по сети {q:.2f}", flush=True)
+            history.append((i + 1, seed, round(epsilon, 5), round(q, 4)))
+            if (i + 1) % 10 == 0 or i in (0, episodes - 1):
+                print(
+                    f"Эпизод {i+1}/{episodes}   "
+                    f"Средняя очередь по сети {q:.2f}",
+                    flush=True,
+                )
         except BaseException:
             traci.close()
             raise
     traci.close()
-    model = dict(episodes=episodes, first_seed=1000, splits=SPLITS,
-                 agents={n: t.q for n, t in tables.items()},
-                 visits={n: t.counts for n, t in tables.items()})
-    (folder / MODEL.name).write_text(json.dumps(model, indent=2), encoding="utf-8")
-    with (folder / "learning.csv").open("w", newline="", encoding="utf-8-sig") as file:
+    model = dict(
+        episodes=episodes,
+        first_seed=1000,
+        splits=SPLITS,
+        agents={n: t.q for n, t in tables.items()},
+        visits={n: t.counts for n, t in tables.items()},
+    )
+    (folder / MODEL.name).write_text(
+        json.dumps(model, indent=2), encoding="utf-8"
+    )
+    with (folder / "learning.csv").open(
+        "w", newline="", encoding="utf-8-sig"
+    ) as file:
         writer = csv.writer(file)
         writer.writerow(["episode", "seed", "epsilon", "mean_queue"])
         writer.writerows(history)
